@@ -16,13 +16,25 @@ inputs:
     required: false
     default: ''
   preset:
-    description: 'Protection intensity preset: standard, hardened, maximum, or v2-quantum-rns'
+    description: 'Protection intensity preset: max (default) or standard (legacy aliases accepted)'
     required: false
-    default: 'v2-quantum-rns'
+    default: 'max'
   domain:
-    description: 'Anti-fingerprinting domain dictionary profile: saas, fintech, security, gaming'
+    description: 'Optional legacy domain profile alias (saas, fintech, security, gaming; no longer required)'
     required: false
-    default: 'saas'
+    default: ''
+  stealth:
+    description: 'Remove default Soltrix/Syferit attribution watermark completely (true/false)'
+    required: false
+    default: 'false'
+  watermark:
+    description: 'Custom tamper-proof copyright or compliance notice welded into runtime math (Pro/Enterprise)'
+    required: false
+    default: ''
+  license-key:
+    description: 'Optional offline signed Pro/Enterprise license key (pass via GitHub Secrets when using stealth or watermark)'
+    required: false
+    default: ''
   seed:
     description: 'Optional deterministic seed (integer or string) for reproducible enterprise builds'
     required: false
@@ -53,6 +65,9 @@ runs:
         SYFERIT_OUTPUT: ${{ inputs.output }}
         SYFERIT_PRESET: ${{ inputs.preset }}
         SYFERIT_DOMAIN: ${{ inputs.domain }}
+        SYFERIT_STEALTH: ${{ inputs.stealth }}
+        SYFERIT_WATERMARK: ${{ inputs.watermark }}
+        SYFERIT_LICENSE_KEY: ${{ inputs.license-key }}
         SYFERIT_SEED: ${{ inputs.seed }}
       run: |
         echo "======================================================"
@@ -61,7 +76,19 @@ runs:
         echo "======================================================"
 
         # Build CLI arguments
-        ARGS=( "protect" "$SYFERIT_TARGET" "--preset" "$SYFERIT_PRESET" "--profile" "$SYFERIT_DOMAIN" )
+        ARGS=( "protect" "$SYFERIT_TARGET" "--preset" "$SYFERIT_PRESET" )
+
+        if [ -n "$SYFERIT_DOMAIN" ]; then
+          ARGS+=( "--profile" "$SYFERIT_DOMAIN" )
+        fi
+
+        if [ "$SYFERIT_STEALTH" = "true" ]; then
+          ARGS+=( "--stealth" )
+        fi
+
+        if [ -n "$SYFERIT_WATERMARK" ]; then
+          ARGS+=( "--watermark" "$SYFERIT_WATERMARK" )
+        fi
 
         if [ -n "$SYFERIT_OUTPUT" ]; then
           ARGS+=( "--out" "$SYFERIT_OUTPUT" )
@@ -95,7 +122,6 @@ runs:
         echo "| **Target Protected** | \`$SYFERIT_TARGET\` |" >> $GITHUB_STEP_SUMMARY
         echo "| **Destination** | \`$DEST\` |" >> $GITHUB_STEP_SUMMARY
         echo "| **Defense Preset** | \`$SYFERIT_PRESET\` |" >> $GITHUB_STEP_SUMMARY
-        echo "| **Domain Profile** | \`$SYFERIT_DOMAIN\` |" >> $GITHUB_STEP_SUMMARY
         echo "| **Files Hardened** | \`$COUNT\` |" >> $GITHUB_STEP_SUMMARY
         echo "| **Status** | 🟢 **Protected** |" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY

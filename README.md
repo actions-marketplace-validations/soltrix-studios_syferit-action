@@ -59,13 +59,12 @@ jobs:
           npm ci
           npm run build
 
-      # 🛡️ Syferit v2.0 Protection Pass
+      # 🛡️ Syferit v2.2 Protection Pass
       - name: 🛡️ Protect Release with Syferit
         uses: soltrix-studios/syferit-action@v2
         with:
           target: './dist'
-          preset: 'v2-quantum-rns'
-          domain: 'saas'
+          preset: 'max'
 
       - name: Deploy Protected Artifacts
         run: ./scripts/deploy.sh ./dist
@@ -79,8 +78,11 @@ jobs:
 | :--- | :--- | :---: | :--- |
 | `target` | Path to the directory or file to protect (e.g. `./dist`, `./build`, `./app.py`). | **Yes** | `./dist` |
 | `output` | Destination output directory or file. If omitted, target is protected in-place. | No | `""` (In-place) |
-| `preset` | Protection level: `standard`, `hardened`, `maximum`, or `v2-quantum-rns`. | No | `'v2-quantum-rns'` |
-| `domain` | Industry vocabulary matching: `saas`, `fintech`, `security`, `gaming`. | No | `'saas'` |
+| `preset` | Protection level: `max` (default) or `standard` (legacy aliases `hardened`, `maximum`, `v2-quantum-rns` accepted). | No | `'max'` |
+| `watermark` | *(Pro/Enterprise)* Custom tamper-proof notice welded into runtime math (replaces default attribution). | No | `""` |
+| `stealth` | *(Pro/Enterprise)* Remove default Soltrix/Syferit attribution watermark completely (`true` / `false`). | No | `'false'` |
+| `license-key` | Optional offline Pro/Enterprise license key passed via Secret (`SYFERIT_LICENSE_KEY`) when using `stealth` or `watermark`. | No | `""` |
+| `domain` | Optional legacy domain profile alias (`saas`, `fintech`, `security`, `gaming`; no longer required). | No | `""` |
 | `seed` | Optional seed value for reproducible builds across releases. | No | `""` (Auto-generated) |
 | `node-version` | Node.js version used to execute the Syferit engine. | No | `'22'` |
 
@@ -103,7 +105,7 @@ jobs:
   uses: soltrix-studios/syferit-action@v2
   with:
     target: './dist'
-    preset: 'v2-quantum-rns'
+    preset: 'max'
 ```
 
 ### Next.js Production Build
@@ -112,7 +114,7 @@ jobs:
   uses: soltrix-studios/syferit-action@v2
   with:
     target: './.next'
-    preset: 'hardened'
+    preset: 'max'
 ```
 
 ### Mobile (Android, iOS, Flutter) & C# / Unity
@@ -122,8 +124,9 @@ jobs:
   with:
     target: './Assets/Scripts'
     output: './Assets/Scripts-Protected'
-    preset: 'v2-quantum-rns'
-    domain: 'gaming'
+    preset: 'max'
+    watermark: 'Proprietary to Studio Corp. All rights reserved.'
+    license-key: ${{ secrets.SYFERIT_LICENSE_KEY }}
 ```
 
 ### Electron Desktop Release
@@ -132,7 +135,7 @@ jobs:
   uses: soltrix-studios/syferit-action@v2
   with:
     target: './dist/mac'
-    preset: 'maximum'
+    preset: 'max'
 ```
 
 ### Python Backend / AI Model Pipeline
@@ -142,8 +145,9 @@ jobs:
   with:
     target: './src'
     output: './dist-protected'
-    preset: 'v2-quantum-rns'
-    domain: 'security'
+    preset: 'max'
+    stealth: 'true'
+    license-key: ${{ secrets.SYFERIT_LICENSE_KEY }}
 ```
 
 ---
